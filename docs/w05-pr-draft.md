@@ -1,6 +1,6 @@
 # Add milestone and task workflows, private progress, and metadata
 
-Target: `main`. Source: `feature/w05-milestones-and-tasks`. This description is ready for publication after commit-message approval; the PR has not been opened yet.
+Published PR: https://github.com/ikpemhinoghena/goalbuddy/pull/27. Target: `main`. Source: `feature/w05-milestones-and-tasks`. Verified open and unmerged, with Jackson (`Jctman5`) requested as reviewer. The description below was published to the PR.
 
 GoalBuddy previously stopped at goal management and a dashboard preview. This change lets a signed-in user create milestones and tasks, move a task within its goal, complete or reopen it, and see authoritative progress on the goal, milestone and private dashboard.
 

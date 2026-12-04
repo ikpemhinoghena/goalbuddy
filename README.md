@@ -10,6 +10,8 @@ People with academic, professional, or personal goals often lose track of the sm
 
 Week 05 extends the secure goal workflow on `feature/w05-milestones-and-tasks`. It inherits the unmerged Week 04 branch; implementation is not yet integrated into `main`.
 
+[Week 05 PR #27](https://github.com/ikpemhinoghena/goalbuddy/pull/27) is open into `main`, with Jackson (`Jctman5`) requested as reviewer. The [handoff](docs/w05-handoff.md) contains the verified submission links and remaining manual tasks.
+
 - **Sign-in with GitHub (Auth.js v5).** The first sign-in creates a GoalBuddy profile. Sessions are stored server-side, expire after 24 hours (absolute) or 2 hours of inactivity, and are revoked on sign-out.
 - **Profile management.** Signed-in users can update their display name and time zone at `/profile`.
 - **Goal CRUD.** Signed-in users can create, list, view, edit, and delete their own goals at `/goals`. Edits use revision checks, and deletion requires confirmation in a dialog that states the impact on child records.

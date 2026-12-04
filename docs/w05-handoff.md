@@ -1,14 +1,14 @@
 # Week 05 project handoff
 
-Prepared 2026-12-04 (Africa/Lagos) for WDD 430. Technical implementation and local verification are complete within the available configuration. The commit, push and Week 05 PR await the user's required commit-message approval. Deployment, live OAuth, Project Board fields and human meeting details remain explicitly incomplete.
+Published 2026-12-04 (Africa/Lagos) for WDD 430. Technical implementation and local verification are complete within the available configuration. [Week 05 PR #27](https://github.com/ikpemhinoghena/goalbuddy/pull/27) is open into `main`, with Jackson (`Jctman5`) requested as reviewer. Deployment, live OAuth, Project Board fields and human meeting details remain explicitly incomplete.
 
 ## Repository and dependencies
 
 Repository: https://github.com/ikpemhinoghena/goalbuddy
 
-The working branch is `feature/w05-milestones-and-tasks`, created from `feature/w04-secure-goal-workflow` at `0a3fec31a6b6232cc65299a96604696b7d60148e`. Remotes were fetched. The Week 04 branch and PR #20 were preserved. No commit, push, force-push, reset, merge, approval or branch-protection bypass was performed for Week 05.
+The working branch is `feature/w05-milestones-and-tasks`, created from `feature/w04-secure-goal-workflow` at `0a3fec31a6b6232cc65299a96604696b7d60148e`. Implementation commit [65f8005](https://github.com/ikpemhinoghena/goalbuddy/commit/65f80055a0472111867f772ea6e07ad5f139ab74) was pushed after the user approved both commit messages. The Week 04 branch and PR #20 were preserved. No force-push, reset, merge, review approval or branch-protection bypass was performed.
 
-Fresh GitHub API verification found:
+The pre-publication GitHub audit found the dependency statuses below; PR #27 and its requested reviewer were verified during publication:
 
 | PR                                                                              | Base                            | State and review                                                                             |
 | ------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -18,11 +18,12 @@ Fresh GitHub API verification found:
 | [#20 Week 04](https://github.com/ikpemhinoghena/goalbuddy/pull/20)              | `main`                          | Open, mergeable, approval blocked; Jackson requested; no submitted review; 125 changed files |
 | [#21 Copilot instructions](https://github.com/ikpemhinoghena/goalbuddy/pull/21) | `main`                          | Open, mergeable, approval blocked; not integrated                                            |
 | [#26 line endings](https://github.com/ikpemhinoghena/goalbuddy/pull/26)         | `main`                          | Open, mergeable, approval blocked; 126 files; no submitted reviews                           |
+| [#27 Week 05](https://github.com/ikpemhinoghena/goalbuddy/pull/27)              | `main`                          | Open, not draft, unmerged; Jackson requested; approval blocked; inherited changes disclosed  |
 | [#19 team listing](https://github.com/ikpemhinoghena/goalbuddy/pull/19)         | `main`                          | Merged; the user's approving review is recorded                                              |
 
 Review the dependency chain in order: #1, #2, #18, #20, then Week 05. Since #2 and #18 currently target dependency branches, retarget each remaining PR to `main` after its prerequisites are approved and integrated, then recheck the resulting diff. Do not merge a later PR merely because GitHub reports it as mergeable.
 
-The Week 05 PR must target `main`. Until #20 lands, it will include the inherited Week 04 changes and their earlier foundations. Review Week 05's own changes against `0a3fec3`; do not describe the full `main` diff as exclusively Week 05. The inherited Copilot file overlaps #21; this branch updates its descriptions to match actual Week 05 behavior. #26 remains separate and its `.gitattributes` has not been copied.
+The Week 05 PR targets `main`. Until #20 lands, it includes the inherited Week 04 changes and their earlier foundations. Review [Week 05's own changes against `0a3fec3`](https://github.com/ikpemhinoghena/goalbuddy/compare/0a3fec31a6b6232cc65299a96604696b7d60148e...feature/w05-milestones-and-tasks); do not describe the full `main` diff as exclusively Week 05. The inherited Copilot file overlaps #21; this branch updates its descriptions to match actual Week 05 behavior. #26 remains separate and its `.gitattributes` has not been copied.
 
 ## Implementation and verification
 
@@ -48,9 +49,9 @@ Checked issue boxes record verified implementation, not integration or approval.
 | #7 authorization           | All current-resource criteria covered; two-account API isolation verified             | Review/integration; extend tests if P3 routes are later added                                                       |
 | #8 accessible shell        | Named controls, error/focus behavior, responsive layouts and preserved values covered | Manual 200% browser zoom and screen-reader review                                                                   |
 | #9 goal CRUD               | All four criteria retain automated regression coverage                                | Review/integration                                                                                                  |
-| #10 milestone CRUD         | All four criteria implemented and tested                                              | Publish PR, teammate review, integration                                                                            |
-| #11 task CRUD              | All four criteria implemented and tested                                              | Publish PR, teammate review, integration                                                                            |
-| #12 progress               | All four criteria implemented and tested                                              | Publish PR, teammate review, integration                                                                            |
+| #10 milestone CRUD         | All four criteria implemented and tested; published in #27                            | Teammate review and integration                                                                                     |
+| #11 task CRUD              | All four criteria implemented and tested; published in #27                            | Teammate review and integration                                                                                     |
+| #12 progress               | All four criteria implemented and tested; published in #27                            | Teammate review and integration                                                                                     |
 | #13 dashboard/MVP          | Dashboard and local workflow/scale checks complete                                    | Hosted OAuth end-to-end run, raw Windows formatting, accessibility sign-off and integration                         |
 | #14 tags/filtering         | Not implemented; acceptance criteria preserved                                        | Conditional P2 Week 06 carryover after P1 readiness                                                                 |
 | #15 enhanced visuals       | Basic native progress exists; enhanced/filtering criteria not complete                | Conditional P2 carryover after #14                                                                                  |
@@ -93,7 +94,7 @@ Apply these exact Board values manually. Dates are proposed Week 06 targets in A
 | #24   | Review              | P3       | Week 06                            | Unassigned             | 2026-12-07; existing contribution by Jackson            |
 | #25   | Backlog             | Unset    | None                               | Unassigned             | Clarify scope 2026-12-07                                |
 
-If the Board has no matching date or priority field, record the proposed values in the issue's dated handoff until its owner configures the field. Do not assign Jackson or Jose merely to fill an empty owner. For final submission, finish the P1 credentials/security/accessibility work, integrate approved dependencies, obtain the open Week 05 review URL, and complete the real meeting and Canvas details.
+If the Board has no matching date or priority field, record the proposed values in the issue's dated handoff until its owner configures the field. Do not assign Jackson or Jose merely to fill an empty owner. For final submission, finish the P1 credentials/security/accessibility work, obtain teammate review of #27, integrate approved dependencies when authorized, and complete the real meeting and Canvas details. The user explicitly requested leaving #27 open and holding Production deployment.
 
 ## Database and deployment readiness
 
@@ -109,22 +110,24 @@ Vercel rejected the attempt with `first_deployment_production`: a project's firs
 
 Minimal remaining setup for #22:
 
-1. Authorize the first Production deployment if desired. After that first deployment, Vercel permits a Preview deployment. The project already exists; do not create another one.
+1. Keep deployment on hold as instructed. A separate future authorization is required for the first Production deployment; Vercel permits Preview deployments afterward. The project already exists; do not create another one.
 2. Provision or select the intended managed PostgreSQL database. Store its connection string in the ignored local environment and the appropriate Vercel environments, then run `npm.cmd run db:migrate` against that intended database.
 3. Create/configure the GitHub OAuth App. Local callback: `http://localhost:3000/api/auth/callback/github`. For deployment, use the exact verified HTTPS origin followed by `/api/auth/callback/github`; do not guess a deployment hostname. Separate local/deployed OAuth Apps avoid callback mismatch.
 4. Enter `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` and `DATABASE_URL` in environment settings, not in chat or Git. Set `SITE_URL` to the verified stable origin; Vercel supplies its deployment URL as a fallback. Redeploy after configuration changes.
 5. Verify live first-time sign-in and repeat sign-in, profile update, complete goal/milestone/task workflow, logout and old-cookie rejection with two real accounts. Record the actual URL/results in README and #22. Finish #23 before opening mutations to real users.
 
-## Week 05 PR preparation
+## Week 05 PR publication
 
-Proposed commit messages, grouped for one approval:
+The user approved both commit messages:
 
 1. `Add Week 05 milestone and task workflows, progress, and metadata`
 2. `Record the Week 05 pull request and submission links`
 
-The second commit is limited to replacing the pending publication entries in these handoff documents with the actual PR URL and verified status after the first commit is pushed and the PR exists.
+The second commit records the verified publication and submission links; it changes documentation only. Previously completed tests and audits were not repeated. Formatting and the diff are checked for the updated documentation.
 
-The reviewable PR description is prepared in [w05-pr-draft.md](w05-pr-draft.md). No Week 05 PR URL exists yet. After commit-message approval: stage only the intended source/docs/assets, commit with the approved message, push `feature/w05-milestones-and-tasks`, open the PR into `main`, request an appropriate available teammate review and leave it open. Jackson (`Jctman5`) is a verified repository reviewer; a request does not establish a confirmed course pairing. Replace the pending PR line in the submission draft with the verified URL after creation.
+Exact PR URL: https://github.com/ikpemhinoghena/goalbuddy/pull/27
+
+Verified state: open, not draft, unmerged; base `main`; head `feature/w05-milestones-and-tasks`; requested reviewer `Jctman5` (Jackson Cole Taylor). Its description includes linked issues, acceptance results, tests, screenshots, known gaps and inherited merge dependencies. The published description is recorded in [w05-pr-draft.md](w05-pr-draft.md). A GitHub review request does not establish a confirmed Teams/course pairing. Leave the PR open; no merge or Production deployment is authorized.
 
 ## Jackson's code review status
 
@@ -138,9 +141,9 @@ The submitted-reviews API returned an empty list. No exact submitted review URL 
 
 **Agenda:** Opening prayer; attendance and individual progress demonstrations; Auth.js/GitHub strategy and 24-hour/2-hour session policy; metadata and private-page indexing; milestone/task/dashboard demonstration; P1 credentials, rate limits and integration blockers; Board status/date confirmation; PR scope and reviewer assignments; selection of the next leader and closing action items.
 
-**Progress update:** Week 05 milestone/task CRUD, completion/reopening, shared progress, a private dashboard and metadata are prepared on `feature/w05-milestones-and-tasks`. The local checks passed: 59 automated tests and 91 Edge checks, including two-account isolation and the scale target. Commit/PR publication awaits commit-message approval. Eighteen existing issues were updated, but Project Board fields need manual changes because the token lacks project access. Live OAuth and managed PostgreSQL need configuration. Vercel rejected the first Preview because it requires an initial Production deployment. PR #26 still targets main and has no submitted review. Please confirm the actual meeting time, review assignments and Week 06 dates.
+**Progress update:** Week 05 milestone/task CRUD, completion/reopening, shared progress, a private dashboard and metadata are published in https://github.com/ikpemhinoghena/goalbuddy/pull/27 from `feature/w05-milestones-and-tasks` into `main`. Jackson's review is requested and the PR remains open. The local checks passed: 59 automated tests and 91 Edge checks, including two-account isolation and the scale target. Eighteen existing issues were updated, but Project Board fields need manual changes because the token lacks project access. Live OAuth and managed PostgreSQL need configuration. Vercel rejected the first Preview because it requires an initial Production deployment; deployment remains on hold. PR #26 still targets main and has no submitted review at the last verification. Please confirm the actual meeting time, review assignments and Week 06 dates.
 
-**Proposed review assignments:** Ikpemhinoghena reviews Jackson's [PR #26](https://github.com/ikpemhinoghena/goalbuddy/pull/26), subject to the still-required Teams confirmation. Prefer Jose to review the Week 05 PR if his availability and GitHub identity are confirmed, avoiding reciprocal pairing; otherwise Jackson is the known available reviewer to request. The Week 05 URL will be supplied after publication. No eligible Jose PR or confirmed availability was established, so none is invented.
+**Review assignments to confirm:** Ikpemhinoghena reviews Jackson's [PR #26](https://github.com/ikpemhinoghena/goalbuddy/pull/26), subject to the still-required Teams confirmation. Jackson has been requested on [Week 05 PR #27](https://github.com/ikpemhinoghena/goalbuddy/pull/27). If Jose's availability and GitHub identity are confirmed, the team may prefer him for Week 05 to avoid reciprocal pairing. No eligible Jose PR or confirmed availability was established, so none is invented. GitHub requests are not claimed as confirmed course assignments.
 
 **Proposed next leader:** Jackson Cole Taylor, subject to his acceptance and the team's decision at the meeting. Current leader: Ikpemhinoghena Etiuzale, as stated by the user. Attendance, prayer, demonstrations and the next-leader selection have not been claimed as completed. These drafts have not been posted to Teams.
 
@@ -161,7 +164,7 @@ The submitted-reviews API returned an empty list. No exact submitted review URL 
 
 ### Individual Feature Pull Request
 
-- Exact open Week 05 PR URL targeting `main`: **Not created; commit-message approval is pending. Replace this line with the verified URL after publication.**
+- Exact open Week 05 PR URL targeting `main`: https://github.com/ikpemhinoghena/goalbuddy/pull/27
 - Feature description: I extended the existing authentication and ownership checks to milestone/task CRUD, added private progress and dashboard views, implemented metadata and documented remaining deployment, security and integration work.
 
 ### W05 Team: Code Review Report
@@ -170,4 +173,4 @@ The submitted-reviews API returned an empty list. No exact submitted review URL 
 - Review submission status: **No submitted review was found.** The prepared review is not a completed submission; its exact submitted-review URL is unavailable.
 - Required follow-up: confirm the reviewer assignment in Teams, resolve the PR base/scope concern and submit the eligible review before claiming this section complete.
 
-Canvas has not been submitted. The meeting attendance/insight, open Week 05 PR URL and submitted review URL must be completed with actual evidence.
+Canvas has not been submitted. The Week 05 PR URL is verified. Meeting attendance/insight and the submitted code-review URL still require actual evidence.

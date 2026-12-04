@@ -1,6 +1,6 @@
 # Week 05 verification evidence
 
-Date: 2026-12-04 (Africa/Lagos). Branch: `feature/w05-milestones-and-tasks`, based on Week 04 commit `0a3fec31a6b6232cc65299a96604696b7d60148e`. Changes are prepared locally; commit-message approval and publication are pending. Nothing in this report establishes a merged feature or live OAuth acceptance.
+Date: 2026-12-04 (Africa/Lagos). Branch: `feature/w05-milestones-and-tasks`, based on Week 04 commit `0a3fec31a6b6232cc65299a96604696b7d60148e`. Implementation commit `65f8005` is published in [open PR #27](https://github.com/ikpemhinoghena/goalbuddy/pull/27), targeting `main` with Jackson (`Jctman5`) requested as reviewer. The checks below were completed before publication and were not unnecessarily rerun. Nothing in this report establishes a merged feature or live OAuth acceptance.
 
 ## Environment and isolation
 
