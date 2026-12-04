@@ -50,7 +50,9 @@ export function serverError(): Response {
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
   if (origin) {
-    return origin === new URL(request.url).origin;
+    const url = new URL(request.url);
+    const host = request.headers.get('host');
+    return origin === (host ? `${url.protocol}//${host}` : url.origin);
   }
   return request.headers.get('sec-fetch-site') === 'same-origin';
 }

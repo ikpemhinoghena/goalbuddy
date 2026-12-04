@@ -11,7 +11,9 @@ Implemented:
 - Owner-scoped goal CRUD with revision checks and confirmed cascade deletion.
 - A PostgreSQL schema for users, sessions, goals, milestones and tasks.
 
-Not implemented: milestone and task CRUD, progress tracking, the real dashboard (`/dashboard` is a labeled design preview), tags, and AI drafts. Never present a preview or unfinished feature as working.
+Week 05 also implements milestone/task CRUD, completion and reopening, task-derived progress and the private dashboard. `lib/server/plan.ts` locks the owned goal before every child mutation, checks child revisions and deadline consistency, and advances goal and affected milestone revisions atomically. Nested child routes use PATCH and return 204 for deletion; existing goal routes retain PUT and their JSON deletion result.
+
+Not implemented: tags, AI drafts, shared API rate limiting, and verified live OAuth/managed-database integration. Never present unverified deployment or authentication behavior as complete.
 
 ## Stack
 
@@ -34,7 +36,7 @@ Do not add dependencies without a concrete need.
 
 - `app/layout.tsx` composes the skip link, header, main landmark and footer.
 - `app/(account)/` holds pages that need a session: `login`, `profile`, `goals`, `goals/new`, `goals/[goalId]` and `goals/[goalId]/edit`.
-- `app/(workspace)/` holds the labeled dashboard preview.
+- `app/(workspace)/` holds the authenticated dashboard. Every private page has generic metadata and noindex; never use goal, milestone, task or profile contents in metadata.
 - `app/api/` contains thin route files. Each one calls `runApi` from `lib/server/api/run.ts` with a handler from `lib/server/api/`.
 - `lib/server/` is server-only, and every module there starts with `import 'server-only'`:
   - `auth.ts`: Auth.js configuration.
@@ -151,6 +153,7 @@ Progress is derived from completed tasks:
 Before review, run:
 
 - `npm run lint`
+- `npx next typegen`
 - `npx tsc --noEmit`
 - `npm test`
 - `npm run build`

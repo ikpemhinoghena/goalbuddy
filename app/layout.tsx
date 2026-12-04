@@ -1,12 +1,25 @@
 import type { Metadata } from 'next';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { metadataOrigin, siteDescription } from '@/lib/metadata';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'GoalBuddy | Small steps, steady progress', template: '%s | GoalBuddy' },
-  description:
-    'Turn meaningful goals into manageable milestones and tasks. Explore the GoalBuddy workspace design preview.',
+  description: siteDescription,
+  metadataBase: metadataOrigin(),
+  openGraph: {
+    title: 'GoalBuddy | Small steps, steady progress',
+    description: siteDescription,
+    type: 'website',
+    siteName: 'GoalBuddy',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GoalBuddy | Small steps, steady progress',
+    description: siteDescription,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

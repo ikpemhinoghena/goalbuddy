@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { privateMetadata } from '@/lib/metadata';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { FormMessage } from '@/components/ui/form-message';
@@ -9,7 +9,10 @@ import { isAuthConfigured } from '@/lib/server/auth';
 import { signInWithGitHub } from '@/lib/server/auth-actions';
 import { getSessionUserId } from '@/lib/server/current-user';
 
-export const metadata: Metadata = { title: 'Sign in' };
+export const metadata = privateMetadata(
+  'Sign in',
+  'Sign in to your private GoalBuddy workspace with GitHub.',
+);
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (

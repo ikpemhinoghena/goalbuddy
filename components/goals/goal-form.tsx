@@ -36,6 +36,7 @@ export function GoalForm({ goal }: GoalFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [revision, setRevision] = useState(goal?.revision);
 
   function showFailure(text: string, fields: FieldErrors = {}) {
     setErrors(fields);
@@ -45,11 +46,12 @@ export function GoalForm({ goal }: GoalFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const payload = {
       title: values.title,
       description: values.description,
       targetDate: values.targetDate || null,
-      ...(goal ? { revision: goal.revision } : {}),
+      ...(goal ? { revision } : {}),
     };
     const local = goal ? validateGoalUpdate(payload) : validateGoalCreate(payload);
     if (!local.ok) {
@@ -66,6 +68,9 @@ export function GoalForm({ goal }: GoalFormProps) {
       });
       const body: unknown = await response.json().catch(() => null);
       if (response.ok && hasGoal(body)) {
+        setRevision(body.goal.revision);
+        setErrors({});
+        if (!goal) setValues({ title: '', description: '', targetDate: '' });
         router.push(`/goals/${body.goal.id}`);
         router.refresh();
         return;
@@ -74,8 +79,9 @@ export function GoalForm({ goal }: GoalFormProps) {
       showFailure(failureMessage(response.status, failure?.message), failure?.fields);
     } catch {
       showFailure('Your goal was not saved because the connection failed. Please try again.');
+    } finally {
+      setPending(false);
     }
-    setPending(false);
   }
 
   return (

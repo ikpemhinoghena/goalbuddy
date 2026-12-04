@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { useId, type ReactNode } from 'react';
 
 type FieldControlProps = {
   id: string;
@@ -15,7 +17,9 @@ type FormFieldProps = {
   children: (control: FieldControlProps) => ReactNode;
 };
 
-export function FormField({ id, label, hint, error, required, children }: FormFieldProps) {
+export function FormField({ id: prefix, label, hint, error, required, children }: FormFieldProps) {
+  const instanceId = useId();
+  const id = `${prefix}-${instanceId}`;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { privateMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { GoalCard } from '@/components/goals/goal-card';
@@ -11,7 +11,7 @@ import { getDatabase } from '@/lib/server/database';
 import { listGoals } from '@/lib/server/goals';
 import { encodeCursor, validateGoalListQuery } from '@/lib/validation/pagination';
 
-export const metadata: Metadata = { title: 'Your goals' };
+export const metadata = privateMetadata('Your goals', 'Browse and manage your private goals.');
 
 const pageSize = 24;
 

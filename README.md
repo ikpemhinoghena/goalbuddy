@@ -8,7 +8,7 @@ People with academic, professional, or personal goals often lose track of the sm
 
 ## Current status
 
-Week 04 delivers the first secure vertical slice of the **Secure goal workflow** milestone:
+Week 05 extends the secure goal workflow on `feature/w05-milestones-and-tasks`. It inherits the unmerged Week 04 branch; implementation is not yet integrated into `main`.
 
 - **Sign-in with GitHub (Auth.js v5).** The first sign-in creates a GoalBuddy profile. Sessions are stored server-side, expire after 24 hours (absolute) or 2 hours of inactivity, and are revoked on sign-out.
 - **Profile management.** Signed-in users can update their display name and time zone at `/profile`.
@@ -16,7 +16,11 @@ Week 04 delivers the first secure vertical slice of the **Secure goal workflow**
 - **PostgreSQL schema.** The schema covers users, sessions, goals, milestones, and tasks. It enforces ownership, parent integrity, cascade rules, and completion consistency.
 - **Route handlers.** Handlers under `app/api/` validate input server-side, return safe errors, check same-origin requests on every mutation, and send `Cache-Control: no-store` on private responses.
 
-Milestone and task screens, progress tracking, the real dashboard, tags, and AI drafts are not implemented yet. `/dashboard` remains a clearly labeled empty design preview.
+- **Milestones and tasks (#10, #11).** Create, view, edit and delete milestones and tasks under an owned goal. Tasks can belong directly to a goal or to one of its milestones. Complete and reopen tasks; move them between milestones within the same goal.
+- **Progress (#12, #13).** Goal, milestone and private dashboard summaries derive progress from saved tasks. Account progress weights task counts; overdue dates use the profile time zone.
+- **Metadata.** Public branding, a 1200 × 630 Open Graph image, favicon, page descriptions and generic private-page titles. Private routes use `noindex, nofollow` and never put record titles in metadata.
+
+Live GitHub OAuth and managed PostgreSQL still require credentials. Local verification uses isolated test data and real session validation. Tags and AI drafts remain unimplemented. See [Week 05 verification](docs/w05-verification.md) and [handoff](docs/w05-handoff.md) for exact evidence and external blockers.
 
 ## MVP scope
 
@@ -38,7 +42,7 @@ AI must never block manual planning. Public sharing, notifications, payments and
 | Database       | PostgreSQL through `pg`; any managed PostgreSQL host (for example Neon or Supabase) works through `DATABASE_URL`              |
 | Testing        | Node's built-in test runner through `tsx`, against an in-memory PostgreSQL ([PGlite](https://pglite.dev)) with no credentials |
 | Tooling        | ESLint 9, Prettier 3, npm lockfile                                                                                            |
-| Deployment     | Vercel is the planned host; no deployment has been made yet                                                                   |
+| Deployment     | Vercel; preview readiness and credential limitations are recorded in the Week 05 handoff                                      |
 
 Read the installed Next.js guides under `node_modules/next/dist/docs/` before coding, as required by `AGENTS.md`.
 
@@ -55,14 +59,15 @@ On shells without PowerShell's script-launch restriction, `npm` and `npx` work n
 
 Create `.env.local` (ignored by Git) with:
 
-| Variable             | Purpose                                                       |
-| -------------------- | ------------------------------------------------------------- |
-| `DATABASE_URL`       | PostgreSQL connection string                                  |
-| `DATABASE_POOL_MAX`  | Optional connection pool size, default 5                      |
-| `AUTH_SECRET`        | Random secret for Auth.js, for example from `npx auth secret` |
-| `AUTH_GITHUB_ID`     | GitHub OAuth App client ID                                    |
-| `AUTH_GITHUB_SECRET` | GitHub OAuth App client secret                                |
-| `AUTH_TRUST_HOST`    | Set to `true` when self-hosting outside Vercel                |
+| Variable             | Purpose                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | PostgreSQL connection string                                                                                               |
+| `DATABASE_POOL_MAX`  | Optional connection pool size, default 5                                                                                   |
+| `AUTH_SECRET`        | Random secret for Auth.js, for example from `npx auth secret`                                                              |
+| `AUTH_GITHUB_ID`     | GitHub OAuth App client ID                                                                                                 |
+| `AUTH_GITHUB_SECRET` | GitHub OAuth App client secret                                                                                             |
+| `AUTH_TRUST_HOST`    | Set to `true` when self-hosting outside Vercel                                                                             |
+| `SITE_URL`           | Optional verified public origin for absolute metadata URLs; otherwise uses Vercel's deployment URL, then local development |
 
 Create a GitHub OAuth App with the callback URL `http://localhost:3000/api/auth/callback/github` for local development, and a separate app or callback for each deployed URL. Never commit secrets or expose them to client components.
 
@@ -80,7 +85,8 @@ npm.cmd run db:migrate
 | `npm run build`        | Build production application                                             |
 | `npm run start`        | Serve an existing production build                                       |
 | `npm run lint`         | ESLint                                                                   |
-| `npx tsc --noEmit`     | Strict TypeScript check                                                  |
+| `npx next typegen`     | Generate Next.js route types before standalone type checking             |
+| `npx tsc --noEmit`     | Strict TypeScript check after type generation                            |
 | `npm test`             | Validation, persistence, ownership and API tests on in-memory PostgreSQL |
 | `npm run db:migrate`   | Apply the database schema using `DATABASE_URL`                           |
 | `npm run format:check` | Check formatting                                                         |
@@ -95,7 +101,7 @@ The planned host is Vercel. To deploy:
 3. Set the environment variables above in the hosting project.
 4. Register the deployed callback URL in the GitHub OAuth App.
 
-No deployment exists yet.
+The authenticated Vercel account was checked before creating its first GoalBuddy project. The preview attempt on 2026-12-04 was rejected because Vercel requires the first deployment to be Production; that deployment was not authorized. No deployment URL exists. See [the Week 05 handoff](docs/w05-handoff.md) for the exact remaining setup. Real-user deployment also depends on OAuth/database acceptance (#22) and mutation rate limits (#23).
 
 ## API
 
@@ -105,16 +111,21 @@ All endpoints are same-origin JSON endpoints that require a signed-in session.
 - **Responses** carry `Cache-Control: no-store`.
 - **Errors** use the shape `{ "error": { "code", "message", "fields"? } }`.
 
-| Method     | Path                  | Body                                                   | Success                                      |
-| ---------- | --------------------- | ------------------------------------------------------ | -------------------------------------------- |
-| `GET`      | `/api/goals`          | Query `limit` (1–50, default 20) and optional `cursor` | `200 { goals, nextCursor }`, newest first    |
-| `POST`     | `/api/goals`          | `{ title, description?, targetDate? }`                 | `201 { goal }`                               |
-| `GET`      | `/api/goals/{goalId}` | none                                                   | `200 { goal }`                               |
-| `PUT`      | `/api/goals/{goalId}` | `{ title, description?, targetDate?, revision }`       | `200 { goal }` with revision incremented     |
-| `DELETE`   | `/api/goals/{goalId}` | `{ revision }`                                         | `200 { deleted: { id, milestones, tasks } }` |
-| `GET`      | `/api/profile`        | none                                                   | `200 { profile }`                            |
-| `PUT`      | `/api/profile`        | `{ displayName, timezone, revision }`                  | `200 { profile }`                            |
-| `GET/POST` | `/api/auth/*`         | Managed by Auth.js                                     | Sign-in, callback and sign-out               |
+| Method             | Path                                           | Body                                                                              | Success                                              |
+| ------------------ | ---------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `GET`              | `/api/goals`                                   | Query `limit` (1–50, default 20) and optional `cursor`                            | `200 { goals, nextCursor }`, newest first            |
+| `POST`             | `/api/goals`                                   | `{ title, description?, targetDate? }`                                            | `201 { goal }`                                       |
+| `GET`              | `/api/goals/{goalId}`                          | none                                                                              | `200 { goal }`                                       |
+| `PUT`              | `/api/goals/{goalId}`                          | `{ title, description?, targetDate?, revision }`                                  | `200 { goal }` with revision incremented             |
+| `DELETE`           | `/api/goals/{goalId}`                          | `{ revision }`                                                                    | `200 { deleted: { id, milestones, tasks } }`         |
+| `GET`              | `/api/profile`                                 | none                                                                              | `200 { profile }`                                    |
+| `PUT`              | `/api/profile`                                 | `{ displayName, timezone, revision }`                                             | `200 { profile }`                                    |
+| `GET/POST`         | `/api/auth/*`                                  | Managed by Auth.js                                                                | Sign-in, callback and sign-out                       |
+| `GET/POST`         | `/api/goals/{goalId}/milestones`               | None / `{ title, description?, deadline? }`                                       | `200 { milestones, progress }` / `201 { milestone }` |
+| `GET/PATCH/DELETE` | `/api/goals/{goalId}/milestones/{milestoneId}` | None / allowed changed fields plus `revision` / `{ revision }`                    | `200 { milestone }` / `200 { milestone }` / `204`    |
+| `GET/POST`         | `/api/goals/{goalId}/tasks`                    | Optional `milestoneId` query / `{ title, description?, deadline?, milestoneId? }` | `200 { tasks, progress }` / `201 { task }`           |
+| `GET/PATCH/DELETE` | `/api/goals/{goalId}/tasks/{taskId}`           | None / changed fields, optional `completed`, and `revision` / `{ revision }`      | `200 { task }` / `200 { task }` / `204`              |
+| `GET`              | `/api/dashboard`                               | None                                                                              | `200 { goals, progress, overdueTasks }`              |
 
 Field rules:
 
@@ -126,6 +137,8 @@ Field rules:
 - `revision` is the current positive revision.
 
 Unknown fields are rejected, including client-supplied `ownerId`.
+
+Child PATCH requests preserve omitted fields and require at least one changed field plus the current child revision. `deadline: null` removes a deadline; `milestoneId: null` makes a task direct to its goal. Creation always starts incomplete. Completion timestamps are assigned by the server and retained for repeated completion with a current revision. Every child mutation locks and advances its goal revision; task changes also advance affected milestone revisions so deletion impact cannot silently become stale. Child lists currently return all records for the goal; the task filter does not change the returned goal-level progress summary.
 
 | Status | Meaning                                                                                                         |
 | ------ | --------------------------------------------------------------------------------------------------------------- |
@@ -141,7 +154,7 @@ Unknown fields are rejected, including client-supplied `ownerId`.
 ## Structure and documentation
 
 - `app/(account)/`: sign-in, profile, and goal pages that require a session.
-- `app/(workspace)/`: the labeled dashboard design preview.
+- `app/(workspace)/`: the authenticated dashboard with owned progress summaries.
 - `app/api/`: route handlers.
 - `components/`: layout, UI, goal, and profile components.
 - `lib/validation/`: pure validation shared by the client and the server.
@@ -158,9 +171,9 @@ Unknown fields are rejected, including client-supplied `ownerId`.
 ## Known issues and limitations
 
 - Sign-in has not been exercised against a live GitHub OAuth App and a hosted database. It needs real credentials. Automated and browser checks used a local database and locally issued sessions.
-- Milestones, tasks, progress, the real dashboard, tags, and AI drafts are not implemented. The schema already contains milestone and task tables, so goal deletion reports and cascades real child counts.
+- Tags and AI drafts are not implemented. Milestone/task operations use the existing schema; no schema or dependency change was needed in Week 05.
 - API rate limiting and account deletion are not implemented. GitHub handles credential protection for sign-in.
-- Not yet verified: screen-reader behavior, 200% browser zoom, and performance at the specification's 100-goal/1,000-task scale.
+- Screen-reader behavior, 200% browser zoom, live OAuth and hosted database behavior remain unverified. Week 05 browser and scale-check results are recorded separately.
 - On Windows with `core.autocrlf=true`, `npm run format:check` reports line-ending warnings for files in the working copy. The committed (LF) content passes Prettier.
 
 ## Repository workflow

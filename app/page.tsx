@@ -45,7 +45,7 @@ export default function Home() {
               href="/dashboard"
               className="rounded-xl bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark"
             >
-              Explore the workspace preview
+              Open your dashboard
             </Link>
             <a
               href="#how-it-works"
@@ -55,8 +55,8 @@ export default function Home() {
             </a>
           </div>
           <p className="mt-5 max-w-lg text-sm leading-6 text-muted">
-            GoalBuddy is in development. Sign in with GitHub to create and manage goals; milestones,
-            tasks, and progress tracking are coming next.
+            Sign in with GitHub to organize private goals, milestones, and tasks. Your progress
+            updates as you complete each step.
           </p>
         </div>
         <aside
@@ -106,7 +106,7 @@ export default function Home() {
             ],
             [
               'Focus on the next step',
-              'Milestones organize the journey. Tasks make it practical. Progress will follow the work you actually complete.',
+              'Milestones organize the journey. Tasks make it practical. Progress follows the work you actually complete.',
             ],
             [
               'Stay in control',

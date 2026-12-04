@@ -94,3 +94,9 @@ Timestamps are truncated to milliseconds so that pagination cursors round-trip e
 Goal updates and deletions lock the owned goal row, compare the expected revision, check deadline consistency against children, and write inside one transaction.
 
 Tests in `tests/` cover ownership, composite foreign keys, cascade deletion with rollback, stale revisions, deadline edits and the completion constraint. They run on in-memory PGlite. Concurrency under load and the NFR-008 performance target remain unmeasured.
+
+## Week 05 implementation
+
+The existing tables now support milestone and task repositories, nested APIs and forms. No schema migration change was needed. All child writes first lock the owned goal row. Updates and deletes compare the child revision, enforce same-goal membership and all available parent deadlines, then atomically advance the goal plan revision. Task creation, modification, movement and deletion also advance each affected milestone revision once. A stale milestone deletion therefore cannot remove tasks added after its confirmation view was loaded.
+
+Milestone deletion cascades attached tasks while preserving direct goal tasks. Completion sets its timestamp only on transition to complete; repeated completion preserves it and reopening clears it. `lib/progress.ts` supplies the shared count-to-percentage rule for goal, milestone and account summaries. The dashboard aggregates each owned task once and compares date-only deadlines against the profile time zone. Current verification is in `docs/w05-verification.md`; earlier paragraphs describe the dated Week 04 state.

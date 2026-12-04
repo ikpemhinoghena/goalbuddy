@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { privateMetadata } from '@/lib/metadata';
 import { Suspense } from 'react';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { LoadingSkeleton } from '@/components/ui/loading-skeleton';
@@ -7,7 +7,10 @@ import { buttonStyles } from '@/components/ui/styles';
 import { signOutOfGoalBuddy } from '@/lib/server/auth-actions';
 import { requireUser } from '@/lib/server/current-user';
 
-export const metadata: Metadata = { title: 'Profile' };
+export const metadata = privateMetadata(
+  'Profile',
+  'Manage your private display name and time zone.',
+);
 
 function timezoneOptions(current: string): string[] {
   const zones = new Set([current, ...Intl.supportedValuesOf('timeZone')]);

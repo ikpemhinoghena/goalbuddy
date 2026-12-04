@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { privateMetadata } from '@/lib/metadata';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { GoalForm } from '@/components/goals/goal-form';
@@ -8,7 +8,7 @@ import { requireUser } from '@/lib/server/current-user';
 import { getDatabase } from '@/lib/server/database';
 import { getGoal } from '@/lib/server/goals';
 
-export const metadata: Metadata = { title: 'Edit goal' };
+export const metadata = privateMetadata('Edit goal', 'Update a private goal and its target date.');
 
 export default function EditGoalPage({ params }: PageProps<'/goals/[goalId]/edit'>) {
   return (
@@ -32,5 +32,5 @@ async function EditGoal({ params }: Pick<PageProps<'/goals/[goalId]/edit'>, 'par
   if (!goal) {
     notFound();
   }
-  return <GoalForm goal={goal} />;
+  return <GoalForm key={`${goal.id}:${goal.revision}`} goal={goal} />;
 }

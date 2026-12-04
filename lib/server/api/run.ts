@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_rethrow } from 'next/navigation';
 import { getSessionUserId } from '../current-user';
 import { getDatabase } from '../database';
 import { serverError } from '../http';
@@ -18,6 +19,7 @@ export async function runApi(
     };
     return await handler(request, context);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('GoalBuddy API request failed:', error instanceof Error ? error.name : 'Unknown');
     return serverError();
   }

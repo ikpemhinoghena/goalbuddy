@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
+import { privateMetadata } from '@/lib/metadata';
 import { Suspense } from 'react';
 import { GoalForm } from '@/components/goals/goal-form';
 import { LoadingSkeleton } from '@/components/ui/loading-skeleton';
 import { PageIntro } from '@/components/ui/page-intro';
 import { requireUser } from '@/lib/server/current-user';
 
-export const metadata: Metadata = { title: 'New goal' };
+export const metadata = privateMetadata(
+  'New goal',
+  'Create a private goal and start planning your next steps.',
+);
 
 export default function NewGoalPage() {
   return (

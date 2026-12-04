@@ -1,37 +1,55 @@
-import type { Metadata } from 'next';
+import { privateMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { DeleteGoalDialog } from '@/components/goals/delete-goal-dialog';
+import { PlanList } from '@/components/goals/plan-list';
+import { FormMessage } from '@/components/ui/form-message';
+import { localDate } from '@/lib/progress';
 import { LoadingSkeleton } from '@/components/ui/loading-skeleton';
 import { PageIntro } from '@/components/ui/page-intro';
 import { buttonStyles } from '@/components/ui/styles';
 import { formatDate, formatTimestamp, pluralize } from '@/lib/format';
 import { requireUser } from '@/lib/server/current-user';
 import { getDatabase } from '@/lib/server/database';
-import { getGoal, getGoalPlanCounts } from '@/lib/server/goals';
+import { getGoalPlan } from '@/lib/server/plan';
 
-export const metadata: Metadata = { title: 'Goal' };
+export const metadata = privateMetadata(
+  'Goal',
+  'Manage a private goal, milestones, tasks, and progress.',
+);
 
-export default function GoalPage({ params }: PageProps<'/goals/[goalId]'>) {
+export default function GoalPage({ params, searchParams }: PageProps<'/goals/[goalId]'>) {
   return (
     <Suspense fallback={<LoadingSkeleton />}>
-      <GoalDetail params={params} />
+      <GoalDetail params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function GoalDetail({ params }: Pick<PageProps<'/goals/[goalId]'>, 'params'>) {
+async function GoalDetail({ params, searchParams }: PageProps<'/goals/[goalId]'>) {
   const user = await requireUser();
   const { goalId } = await params;
   const db = getDatabase();
-  const goal = await getGoal(db, user.id, goalId);
-  const counts = goal ? await getGoalPlanCounts(db, user.id, goal.id) : null;
-  if (!goal || !counts) {
+  const plan = await getGoalPlan(db, user.id, goalId);
+  if (!plan) {
     notFound();
   }
+  const { goal } = plan;
+  const counts = { milestones: plan.milestones.length, tasks: plan.tasks.length };
+  const { deleted } = await searchParams;
   return (
     <>
+      <FormMessage
+        tone="success"
+        message={
+          deleted === 'task'
+            ? 'Task deleted.'
+            : deleted === 'milestone'
+              ? 'Milestone and its tasks deleted.'
+              : null
+        }
+      />
       <PageIntro eyebrow="Goal" title={goal.title}>
         <Link href={`/goals/${goal.id}/edit`} className={buttonStyles.primary}>
           Edit goal
@@ -84,9 +102,7 @@ async function GoalDetail({ params }: Pick<PageProps<'/goals/[goalId]'>, 'params
           </dl>
         </section>
       </div>
-      <p className="rounded-xl border border-border bg-accent-soft px-5 py-4 text-sm leading-6 text-primary-dark">
-        Adding milestones and tasks to a goal is still in development.
-      </p>
+      <PlanList plan={plan} today={localDate(user.timezone)} />
       <Link href="/goals" className="inline-block font-semibold text-primary hover:underline">
         Back to your goals
       </Link>
