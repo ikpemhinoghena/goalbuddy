@@ -47,6 +47,24 @@ export function serverError(): Response {
   return errorResponse(500, 'server_error', 'Something went wrong. Please try again.');
 }
 
+export function rateLimited(retryAfter: number): Response {
+  const response = errorResponse(
+    429,
+    'rate_limited',
+    `Too many requests. Try again in ${retryAfter} seconds.`,
+  );
+  response.headers.set('Retry-After', String(retryAfter));
+  return response;
+}
+
+export function serviceUnavailable(): Response {
+  return errorResponse(
+    503,
+    'service_unavailable',
+    'Unable to save right now. Please try again later.',
+  );
+}
+
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
   if (origin) {

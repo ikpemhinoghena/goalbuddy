@@ -8,7 +8,7 @@ People with academic, professional, or personal goals often lose track of the sm
 
 ## Current status
 
-Week 05 extends the secure goal workflow on `feature/w05-milestones-and-tasks`. It inherits the unmerged Week 04 branch; implementation is not yet integrated into `main`.
+Week 06 adds shared mutation rate limits on `feature/w06-mutation-rate-limits`, based on Week 05 commit `b029ec3`. It preserves the complete goal, milestone, task and progress workflow. Implementation is not yet integrated into `main`; the Week 06 changes await commit approval and publication.
 
 [Week 05 PR #27](https://github.com/ikpemhinoghena/goalbuddy/pull/27) is open into `main`, with Jackson (`Jctman5`) requested as reviewer. The [handoff](docs/w05-handoff.md) contains the verified submission links and remaining manual tasks.
 
@@ -17,6 +17,7 @@ Week 05 extends the secure goal workflow on `feature/w05-milestones-and-tasks`. 
 - **Goal CRUD.** Signed-in users can create, list, view, edit, and delete their own goals at `/goals`. Edits use revision checks, and deletion requires confirmation in a dialog that states the impact on child records.
 - **PostgreSQL schema.** The schema covers users, sessions, goals, milestones, and tasks. It enforces ownership, parent integrity, cascade rules, and completion consistency.
 - **Route handlers.** Handlers under `app/api/` validate input server-side, return safe errors, check same-origin requests on every mutation, and send `Cache-Control: no-store` on private responses.
+- **Mutation rate limits (#23).** PostgreSQL counters enforce 60 attempts per user and 180 per IP in independent 60-second windows across profile, goal, milestone and task writes. Limited requests receive 429 and `Retry-After`; reads and sign-out remain available. See [Week 06 design and evidence](docs/w06-handoff.md).
 
 - **Milestones and tasks (#10, #11).** Create, view, edit and delete milestones and tasks under an owned goal. Tasks can belong directly to a goal or to one of its milestones. Complete and reopen tasks; move them between milestones within the same goal.
 - **Progress (#12, #13).** Goal, milestone and private dashboard summaries derive progress from saved tasks. Account progress weights task counts; overdue dates use the profile time zone.
@@ -65,7 +66,7 @@ Create `.env.local` (ignored by Git) with:
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`       | PostgreSQL connection string                                                                                               |
 | `DATABASE_POOL_MAX`  | Optional connection pool size, default 5                                                                                   |
-| `AUTH_SECRET`        | Random secret for Auth.js, for example from `npx auth secret`                                                              |
+| `AUTH_SECRET`        | Random secret for Auth.js and domain-separated rate-limit HMAC keys; identical across instances sharing a database         |
 | `AUTH_GITHUB_ID`     | GitHub OAuth App client ID                                                                                                 |
 | `AUTH_GITHUB_SECRET` | GitHub OAuth App client secret                                                                                             |
 | `AUTH_TRUST_HOST`    | Set to `true` when self-hosting outside Vercel                                                                             |
@@ -78,6 +79,10 @@ Apply the schema once per database. It is idempotent:
 ```powershell
 npm.cmd run db:migrate
 ```
+
+Run the migration again before deploying Week 06: it adds `mutation_rate_limits` and an expiry index without replacing existing records. The limiter uses database time and atomic counters, not instance memory. At most 100 counters expired for over one day are removed per mutation; inactive databases need maintenance to remove retained hashes.
+
+On Vercel, the server uses the validated `x-vercel-forwarded-for` address only when `VERCEL=1`, following [Vercel's header contract](https://vercel.com/docs/headers/request-headers). Local development ignores forwarded headers and shares one IP bucket. Production hosting outside Vercel requires a reviewed ingress adapter; authenticated writes currently fail closed there. Do not manually set `VERCEL=1` on an untrusted server. Missing storage, secret or trusted IP returns generic 503 without executing a mutation. Verify trusted ingress on the actual deployment before enabling real users.
 
 ### Commands
 
@@ -152,6 +157,8 @@ Child PATCH requests preserve omitted fields and require at least one changed fi
 | 413    | Body larger than 64 KiB                                                                                         |
 | 415    | Not JSON                                                                                                        |
 | 422    | Invalid fields, including a target date earlier than existing milestone or task deadlines                       |
+| 429    | Mutation quota exhausted; retry after the seconds in `Retry-After`                                              |
+| 503    | Mutation protection is unavailable; no application mutation is executed                                         |
 
 ## Structure and documentation
 
@@ -174,7 +181,7 @@ Child PATCH requests preserve omitted fields and require at least one changed fi
 
 - Sign-in has not been exercised against a live GitHub OAuth App and a hosted database. It needs real credentials. Automated and browser checks used a local database and locally issued sessions.
 - Tags and AI drafts are not implemented. Milestone/task operations use the existing schema; no schema or dependency change was needed in Week 05.
-- API rate limiting and account deletion are not implemented. GitHub handles credential protection for sign-in.
+- Shared mutation rate limiting is implemented locally; hosted migration and ingress verification remain blocked by #22. This limiter does not throttle Auth.js endpoints or implement the broader NFR-010 authentication requirement. Account deletion is not implemented.
 - Screen-reader behavior, 200% browser zoom, live OAuth and hosted database behavior remain unverified. Week 05 browser and scale-check results are recorded separately.
 - On Windows with `core.autocrlf=true`, `npm run format:check` reports line-ending warnings for files in the working copy. The committed (LF) content passes Prettier.
 
@@ -199,6 +206,7 @@ Week 03 and Week 04 branch from earlier unmerged feature branches to preserve We
 - [Public repository](https://github.com/ikpemhinoghena/goalbuddy)
 - [GoalBuddy Development Board](https://github.com/users/ikpemhinoghena/projects/1/views/1)
 - [Week 04 - Secure goal workflow](https://github.com/ikpemhinoghena/goalbuddy/milestone/1)
+- [Week 06 - Integration and final verification](https://github.com/ikpemhinoghena/goalbuddy/milestone/3) and [Week 06 handoff](docs/w06-handoff.md)
 
 ## Team
 

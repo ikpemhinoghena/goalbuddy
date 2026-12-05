@@ -10,6 +10,8 @@ export type ApiErrorCode =
   | 'payload_too_large'
   | 'unsupported_media_type'
   | 'validation_failed'
+  | 'rate_limited'
+  | 'service_unavailable'
   | 'server_error';
 
 export type ApiError = { code: ApiErrorCode; message: string; fields?: FieldErrors };
