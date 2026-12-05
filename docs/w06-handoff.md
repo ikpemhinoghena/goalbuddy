@@ -6,7 +6,7 @@ Date: 2026-12-05 (Africa/Lagos). Work is independent under the instructor's prio
 
 Branch: `feature/w06-mutation-rate-limits`, based on Week 05 `b029ec3e2799593e0e152841a108aeae7c6a1d4c` from PR #27. This preserves the completed planning workflow, sessions, ownership, metadata and responsive UI. The user explicitly requested this feature baseline; the exception to the constitution's usual `main` branch origin remains disclosed for PR review. No prerequisite is merged or approved.
 
-The current Week 06 milestone (#3) contains #6, #8, #13, #14, #15, #22, #23 and #24. Implement #23 first. P2 tags and enhanced visuals (#14/#15) remain conditional on P1 readiness, and AI remains deferred. #25 is still an empty issue titled "Review", with no comments or acceptance criteria; leave it unchanged pending a defined purpose.
+The current Week 06 milestone (#3) contains #6, #8, #13, #14, #15, #22, #23 and #24. The #23 implementation is complete and deployed as part of the release candidate, but authenticated hosted rate-limit behavior remains unverified. P2 tags and enhanced visuals (#14/#15) remain conditional on P1 readiness, and AI remains deferred. #25 is still an empty issue titled "Review", with no comments or acceptance criteria; leave it unchanged pending a defined purpose.
 
 ## Design and actionable tasks
 
@@ -32,7 +32,31 @@ Verified on 2026-12-05:
 - `npx.cmd tsc --noEmit` passed.
 - `npm.cmd test` passed: 73 tests, 0 failures, including the rate-limit, session, ownership and mutation paths.
 - `npm.cmd run build` passed on Next.js 16.4.6.
+- The production Lighthouse check after commit `62717c7` scored 99 Performance, 100 Accessibility, 100 Best Practices and 100 SEO on `https://goalbuddy.vercel.app/` in mobile emulation with Lighthouse 13.7.0.
+- The production brand link's accessible name now matches its visible text. Lighthouse's color-contrast audit passed. Chrome DevTools CSS Overview, 200% zoom and screen-reader checks were not performed.
 
-No browser, screen-reader, 200% zoom, production OAuth, managed database or deployed ingress checks were run for Week 06. Reuse the Week 05 browser evidence for unchanged UI behavior; issue #8 still needs its documented 200% zoom and screen-reader review. Issue #22 still needs externally authorized database/OAuth/deployment setup and hosted verification. Issue #24 remains blocked on Jackson's open PR #26, which still targets `main` and has requested changes; the PR was not modified. Issue #25 remains an empty, unscoped "Review" issue.
+Production checks after deployment:
 
-The Week 06 changes remain uncommitted and unmerged. The rate limiter is ready for independent review, but deployment migration and trusted Vercel ingress must be verified before real-user mutation access.
+- The public homepage, login page, icon and Open Graph image loaded successfully. The unauthenticated dashboard API returned 401; browser navigation to `/dashboard`, `/goals` and `/profile` redirected to `/login`.
+- The dedicated Neon database is configured and the idempotent schema migration completed. Production environment-variable names were confirmed without reading their values.
+- The initial GitHub authorization request exposed a Client ID with surrounding whitespace. After the user corrected the Production `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` values and Vercel redeployed, the generated request had a trimmed OAuth Client ID, GitHub's authorization path, the exact callback `https://goalbuddy.vercel.app/api/auth/callback/github`, and scopes `read:user user:email`.
+- The user chose not to authorize the GitHub request. No OAuth callback, account creation, session, profile change, authenticated CRUD, logout, second-user isolation or hosted rate-limit attempt was performed. The configured Client Secret has not been validated by an OAuth code exchange.
+- Issue #8 still needs its documented 200% zoom and screen-reader review. The CSS Overview color checks also remain manual. Issue #24 remains blocked on Jackson's open PR #26, which still targets `main` and has requested changes; the PR was not modified. Issue #25 remains an empty, unscoped "Review" issue.
+
+## Git, production and integration status
+
+The Week 06 changes are committed through `62717c71e07ac4c91eb549bb13b8d3f2aaa08485` on `feature/w06-mutation-rate-limits` and pushed to [PR #28](https://github.com/ikpemhinoghena/goalbuddy/pull/28). PR #28 targets `feature/w05-milestones-and-tasks` to keep its diff isolated; it has not been merged. The Ready Vercel Production deployment is `dpl_EH9m4fQDK28J4Xi14HLc2b1SEXc9`, serving `https://goalbuddy.vercel.app` from that exact commit. This is an unmerged release candidate, not an integration into `main`.
+
+The existing Vercel project is configured for Node 24.x. It uses a dedicated Neon PostgreSQL database; the idempotent schema migration succeeded. The GitHub OAuth Client ID formatting was corrected in the Production environment and a new deployment was created from the exact committed branch source. The authorization request now reaches GitHub with the expected callback. No user authorized the request, so the Client Secret exchange and authenticated production behavior remain unverified.
+
+PR #27 (Week 05), #20 (Week 04), #1, #2, #18 and #21 remain open in their dependency chain. Jackson's PR #26 remains open with `CHANGES_REQUESTED` and an incorrect `main` base; this branch does not alter it.
+
+Remaining actions for a fully verified submission:
+
+1. A grader or authorized account owner must complete GitHub OAuth sign-in, then verify first profile creation, profile update, goal/milestone/task CRUD, completion/reopening, progress, logout and a second account's isolation. Do not share account credentials.
+2. Verify actual authenticated mutation-rate behavior and trusted Vercel ingress against the hosted database. Current rate-limit evidence is automated/local only.
+3. Use Chrome DevTools on the public production URL: open **More tools > CSS Overview > Capture overview**, then inspect **Colors** for WCAG AA and AAA contrast errors. This check is not substituted by the passing Lighthouse color-contrast audit.
+4. Complete 200% browser zoom and screen-reader checks for issue #8.
+5. Integrate prerequisite PRs only after required reviews and authorization. Keep #28 open until its dependency branch is integrated, then retarget and recheck the diff. Do not alter or merge #26 without its author and reviewer workflow.
+
+The final public URL, deployed source, unauthenticated smoke checks and Lighthouse scores are documented in [the final submission record](final-submission.md). No authenticated production result or CSS Overview result is claimed.
