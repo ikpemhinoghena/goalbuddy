@@ -4,6 +4,7 @@ import { getSessionUserId } from '../current-user';
 import { getDatabase } from '../database';
 import { serverError } from '../http';
 import type { ApiContext } from './context';
+import { executeApi } from './execute';
 
 export async function runApi(
   request: Request,
@@ -17,7 +18,7 @@ export async function runApi(
         return getDatabase();
       },
     };
-    return await handler(request, context);
+    return await executeApi(request, context, handler);
   } catch (error) {
     unstable_rethrow(error);
     console.error('GoalBuddy API request failed:', error instanceof Error ? error.name : 'Unknown');

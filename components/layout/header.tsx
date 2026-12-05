@@ -8,7 +8,6 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <Link
           href="/"
-          aria-label="GoalBuddy home"
           className="flex items-center gap-3 text-xl font-bold tracking-tight"
         >
           <span

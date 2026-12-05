@@ -22,6 +22,14 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id);
 
+CREATE TABLE IF NOT EXISTS mutation_rate_limits (
+  bucket_key text PRIMARY KEY CHECK (char_length(bucket_key) BETWEEN 1 AND 80),
+  attempts integer NOT NULL CHECK (attempts > 0),
+  expires_at timestamptz NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS mutation_rate_limits_expiry_idx ON mutation_rate_limits (expires_at);
+
 CREATE TABLE IF NOT EXISTS goals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES users (id) ON DELETE RESTRICT,

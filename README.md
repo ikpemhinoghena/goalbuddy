@@ -1,6 +1,6 @@
 # GoalBuddy
 
-GoalBuddy is an AI-assisted goal planner and progress tracker for students, professionals, and individuals. It helps turn ambitions into manageable milestones and tasks, with manual planning as the core and optional AI assistance later. This repository is the BYU-Idaho WDD 430 team project.
+GoalBuddy is a goal planner and progress tracker for students, professionals, and individuals. It helps turn ambitions into manageable milestones and tasks, with manual planning as the core and optional AI assistance planned for a later release. This repository is the BYU-Idaho WDD 430 team project.
 
 ## Purpose, audience and value
 
@@ -8,21 +8,24 @@ People with academic, professional, or personal goals often lose track of the sm
 
 ## Current status
 
-Week 05 extends the secure goal workflow on `feature/w05-milestones-and-tasks`. It inherits the unmerged Week 04 branch; implementation is not yet integrated into `main`.
+Week 06 adds shared mutation rate limits in commit `86327f1` on `feature/w06-mutation-rate-limits`. The open [Week 06 PR #28](https://github.com/ikpemhinoghena/goalbuddy/pull/28) targets `feature/w05-milestones-and-tasks` to isolate its changes from the unmerged Week 05 work. It is not integrated into `main`. After the prerequisite branch is reviewed and integrated into `main`, retarget the Week 06 PR and recheck its diff before review or merge.
 
 [Week 05 PR #27](https://github.com/ikpemhinoghena/goalbuddy/pull/27) is open into `main`, with Jackson (`Jctman5`) requested as reviewer. The [handoff](docs/w05-handoff.md) contains the verified submission links and remaining manual tasks.
+
+The public Production site is [https://goalbuddy.vercel.app](https://goalbuddy.vercel.app), deployed from `feature/w06-mutation-rate-limits` at commit `62717c7`. The latest Vercel deployment is Ready. The release branch is not integrated into `main`; [PR #28](https://github.com/ikpemhinoghena/goalbuddy/pull/28) remains open against `feature/w05-milestones-and-tasks`.
 
 - **Sign-in with GitHub (Auth.js v5).** The first sign-in creates a GoalBuddy profile. Sessions are stored server-side, expire after 24 hours (absolute) or 2 hours of inactivity, and are revoked on sign-out.
 - **Profile management.** Signed-in users can update their display name and time zone at `/profile`.
 - **Goal CRUD.** Signed-in users can create, list, view, edit, and delete their own goals at `/goals`. Edits use revision checks, and deletion requires confirmation in a dialog that states the impact on child records.
 - **PostgreSQL schema.** The schema covers users, sessions, goals, milestones, and tasks. It enforces ownership, parent integrity, cascade rules, and completion consistency.
 - **Route handlers.** Handlers under `app/api/` validate input server-side, return safe errors, check same-origin requests on every mutation, and send `Cache-Control: no-store` on private responses.
+- **Mutation rate limits (#23).** PostgreSQL counters enforce 60 attempts per user and 180 per IP in independent 60-second windows across profile, goal, milestone and task writes. Limited requests receive 429 and `Retry-After`; reads and sign-out remain available. See [Week 06 design and evidence](docs/w06-handoff.md).
 
 - **Milestones and tasks (#10, #11).** Create, view, edit and delete milestones and tasks under an owned goal. Tasks can belong directly to a goal or to one of its milestones. Complete and reopen tasks; move them between milestones within the same goal.
 - **Progress (#12, #13).** Goal, milestone and private dashboard summaries derive progress from saved tasks. Account progress weights task counts; overdue dates use the profile time zone.
 - **Metadata.** Public branding, a 1200 × 630 Open Graph image, favicon, page descriptions and generic private-page titles. Private routes use `noindex, nofollow` and never put record titles in metadata.
 
-Live GitHub OAuth and managed PostgreSQL still require credentials. Local verification uses isolated test data and real session validation. Tags and AI drafts remain unimplemented. See [Week 05 verification](docs/w05-verification.md) and [handoff](docs/w05-handoff.md) for exact evidence and external blockers.
+The dedicated production PostgreSQL database is configured and the idempotent schema migration has been applied. Production has the required Auth.js environment variables, and the GitHub authorization request now reaches GitHub with the expected callback. A user did not authorize sign-in during verification, so account creation, session exchange, authenticated production CRUD and logout have not been verified. Hosted rate-limit behavior also remains unverified. Tags and AI drafts remain unimplemented. See [Week 05 verification](docs/w05-verification.md), [Week 06 handoff](docs/w06-handoff.md), and the [final submission record](docs/final-submission.md) for evidence and remaining manual checks.
 
 ## MVP scope
 
@@ -44,7 +47,7 @@ AI must never block manual planning. Public sharing, notifications, payments and
 | Database       | PostgreSQL through `pg`; any managed PostgreSQL host (for example Neon or Supabase) works through `DATABASE_URL`              |
 | Testing        | Node's built-in test runner through `tsx`, against an in-memory PostgreSQL ([PGlite](https://pglite.dev)) with no credentials |
 | Tooling        | ESLint 9, Prettier 3, npm lockfile                                                                                            |
-| Deployment     | Vercel; preview readiness and credential limitations are recorded in the Week 05 handoff                                      |
+| Deployment     | Vercel; public Production alias and unmerged release-candidate source are recorded in the Week 06 handoff                     |
 
 Read the installed Next.js guides under `node_modules/next/dist/docs/` before coding, as required by `AGENTS.md`.
 
@@ -65,7 +68,7 @@ Create `.env.local` (ignored by Git) with:
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`       | PostgreSQL connection string                                                                                               |
 | `DATABASE_POOL_MAX`  | Optional connection pool size, default 5                                                                                   |
-| `AUTH_SECRET`        | Random secret for Auth.js, for example from `npx auth secret`                                                              |
+| `AUTH_SECRET`        | Random secret for Auth.js and domain-separated rate-limit HMAC keys; identical across instances sharing a database         |
 | `AUTH_GITHUB_ID`     | GitHub OAuth App client ID                                                                                                 |
 | `AUTH_GITHUB_SECRET` | GitHub OAuth App client secret                                                                                             |
 | `AUTH_TRUST_HOST`    | Set to `true` when self-hosting outside Vercel                                                                             |
@@ -78,6 +81,10 @@ Apply the schema once per database. It is idempotent:
 ```powershell
 npm.cmd run db:migrate
 ```
+
+Run the migration again before deploying Week 06: it adds `mutation_rate_limits` and an expiry index without replacing existing records. The limiter uses database time and atomic counters, not instance memory. At most 100 counters expired for over one day are removed per mutation; inactive databases need maintenance to remove retained hashes.
+
+On Vercel, the server uses the validated `x-vercel-forwarded-for` address only when `VERCEL=1`, following [Vercel's header contract](https://vercel.com/docs/headers/request-headers). Local development ignores forwarded headers and shares one IP bucket. Production hosting outside Vercel requires a reviewed ingress adapter; authenticated writes currently fail closed there. Do not manually set `VERCEL=1` on an untrusted server. Missing storage, secret or trusted IP returns generic 503 without executing a mutation. Verify trusted ingress on the actual deployment before enabling real users.
 
 ### Commands
 
@@ -96,14 +103,25 @@ npm.cmd run db:migrate
 
 ## Deployment
 
-The planned host is Vercel. To deploy:
+The public Production alias is [https://goalbuddy.vercel.app](https://goalbuddy.vercel.app). It currently serves commit `62717c7` from `feature/w06-mutation-rate-limits`; Vercel reports the deployment Ready. This is an unmerged release candidate, not a deployment from `main`. PR #28 remains open and targets the Week 05 feature branch to isolate its changes.
 
-1. Provision a managed PostgreSQL database.
-2. Run `npm run db:migrate` against it.
-3. Set the environment variables above in the hosting project.
-4. Register the deployed callback URL in the GitHub OAuth App.
+The existing Vercel project uses Node 24.x. A dedicated Neon PostgreSQL database is configured and the idempotent schema migration has been applied. Production environment variables are managed in Vercel and are not stored in this repository. Required application variables are `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`; `SITE_URL` is set to the stable production origin. Vercel supplies `VERCEL=1` for the trusted ingress check.
 
-The authenticated Vercel account was checked before creating its first GoalBuddy project. The preview attempt on 2026-12-04 was rejected because Vercel requires the first deployment to be Production; that deployment was not authorized. No deployment URL exists. See [the Week 05 handoff](docs/w05-handoff.md) for the exact remaining setup. Real-user deployment also depends on OAuth/database acceptance (#22) and mutation rate limits (#23).
+The GitHub OAuth authorization request was verified to use GitHub's authorization endpoint and the callback `https://goalbuddy.vercel.app/api/auth/callback/github`. The Client ID formatting issue was corrected in Vercel and the deployment was rebuilt. No one completed authorization, so the Client Secret exchange, first sign-in, session creation and authenticated production features are not verified.
+
+To deploy another revision:
+
+1. Use the existing feature branch or a reviewed release branch and deploy an exact committed revision.
+2. Set the required environment variables securely in the existing Vercel project.
+3. Apply the idempotent schema with `npm run db:migrate` against the intended database.
+4. Configure the GitHub OAuth App callback to the exact HTTPS origin followed by `/api/auth/callback/github`.
+5. Verify the new deployment and authenticated flows before claiming production acceptance.
+
+Direct deployment of a feature branch has not changed or bypassed GitHub protection on `main`. The dependency PRs remain open; see [the Week 05 handoff](docs/w05-handoff.md) and [Week 06 handoff](docs/w06-handoff.md). PR #26 remains a separate line-ending blocker and was not modified.
+
+### Grader access
+
+At [https://goalbuddy.vercel.app/login](https://goalbuddy.vercel.app/login), a grader can use their own GitHub account; no shared account or administrator credentials are needed. First sign-in is designed to create a private GoalBuddy profile. After sign-in, test profile settings, goal/milestone/task management, task completion and reopening, and task-derived dashboard progress. Protected pages and APIs require a session, and each account can access only its own records. The OAuth authorization request reaches GitHub, but the callback and authenticated production flows remain unverified because no one completed authorization during this verification.
 
 ## API
 
@@ -152,6 +170,8 @@ Child PATCH requests preserve omitted fields and require at least one changed fi
 | 413    | Body larger than 64 KiB                                                                                         |
 | 415    | Not JSON                                                                                                        |
 | 422    | Invalid fields, including a target date earlier than existing milestone or task deadlines                       |
+| 429    | Mutation quota exhausted; retry after the seconds in `Retry-After`                                              |
+| 503    | Mutation protection is unavailable; no application mutation is executed                                         |
 
 ## Structure and documentation
 
@@ -172,10 +192,11 @@ Child PATCH requests preserve omitted fields and require at least one changed fi
 
 ## Known issues and limitations
 
-- Sign-in has not been exercised against a live GitHub OAuth App and a hosted database. It needs real credentials. Automated and browser checks used a local database and locally issued sessions.
+- Production GitHub OAuth variables are configured and the authorization request has the correct endpoint, Client ID formatting and callback URI. No authorization or callback exchange was completed, so the Client Secret's validity, first sign-in, profile creation, sessions and logout remain unverified in production.
 - Tags and AI drafts are not implemented. Milestone/task operations use the existing schema; no schema or dependency change was needed in Week 05.
-- API rate limiting and account deletion are not implemented. GitHub handles credential protection for sign-in.
-- Screen-reader behavior, 200% browser zoom, live OAuth and hosted database behavior remain unverified. Week 05 browser and scale-check results are recorded separately.
+- The production database schema is migrated, but no authenticated production database operation was completed. Shared mutation rate limiting passed automated tests; behavior with authenticated requests and trusted Vercel ingress is not verified in production. The limiter does not throttle Auth.js endpoints or implement the broader NFR-010 authentication requirement. Account deletion is not implemented.
+- Final mobile Lighthouse was run on the public homepage in a clean headless Edge context. Manual screen-reader, 200% browser zoom and Chrome DevTools CSS Overview checks remain outstanding. Lighthouse results and the exact CSS Overview steps are in the [final submission record](docs/final-submission.md).
+- The release branch remains unmerged. PR #28 depends on the existing Week 05 branch and must be retargeted and reviewed after prerequisites are integrated.
 - On Windows with `core.autocrlf=true`, `npm run format:check` reports line-ending warnings for files in the working copy. The committed (LF) content passes Prettier.
 
 ## Repository workflow
@@ -199,6 +220,7 @@ Week 03 and Week 04 branch from earlier unmerged feature branches to preserve We
 - [Public repository](https://github.com/ikpemhinoghena/goalbuddy)
 - [GoalBuddy Development Board](https://github.com/users/ikpemhinoghena/projects/1/views/1)
 - [Week 04 - Secure goal workflow](https://github.com/ikpemhinoghena/goalbuddy/milestone/1)
+- [Week 06 - Integration and final verification](https://github.com/ikpemhinoghena/goalbuddy/milestone/3) and [Week 06 handoff](docs/w06-handoff.md)
 
 ## Team
 
